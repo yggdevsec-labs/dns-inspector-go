@@ -16,6 +16,8 @@ A lightweight command-line tool for DNS inspection, troubleshooting, and technic
 - Use plain-text output for interactive inspection or `--json` for scripts and automation.
 - Validate domain names and PTR IP-address inputs before performing lookups.
 - Return meaningful exit codes and send errors to standard error (`stderr`).
+- View available flags and supported record types with `--help` (or `-h`).
+- Display the build version with `--version`.
 
 ## Requirements
 
@@ -173,7 +175,6 @@ The following features are **planned, not currently implemented**. Priorities an
 
 ### CLI improvements
 
-- **`--help` and `--version`:** Built-in usage information and version reporting.
 - **`--output`:** Save text or JSON results to a file.
 - **`--force`:** Explicitly allow overwriting an existing output file.
 - **`--server`:** Query a user-selected DNS server.
