@@ -1,5 +1,6 @@
 package cli
 
-// version is overridden at build time for tagged releases.
-// Development builds use "dev".
+// version defaults to "dev" unless explicitly overridden
+// at build time using -ldflags.
+// Builds created with go install do not automatically override this value.
 var version = "dev"
