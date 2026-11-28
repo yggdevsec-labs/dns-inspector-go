@@ -27,10 +27,10 @@ func writeOutput(
 
 		if err := json.NewEncoder(output).Encode(result); err != nil {
 			_, _ = fmt.Fprintf(errorOutput, "Output failed: %v\n", err)
-			return 1
+			return ExitFailure
 		}
 
-		return 0
+		return ExitSuccess
 	}
 
 	for _, record := range records {
@@ -46,9 +46,9 @@ func writeOutput(
 
 		if err != nil {
 			_, _ = fmt.Fprintf(errorOutput, "Output failed: %v\n", err)
-			return 1
+			return ExitFailure
 		}
 	}
 
-	return 0
+	return ExitSuccess
 }
