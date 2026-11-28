@@ -28,6 +28,11 @@ func TestRunHelp(t *testing.T) {
 	}{
 		{name: "long flag", args: []string{"--help"}},
 		{name: "short flag", args: []string{"-h"}},
+		{name: "explicit true", args: []string{"--help=true"}},
+		{name: "short explicit true", args: []string{"-h=true"}},
+		{name: "help before JSON", args: []string{"--help", "--json"}},
+		{name: "JSON before help", args: []string{"--json", "--help"}},
+		{name: "help with type flag", args: []string{"--type", "MX", "--help"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var output, errorOutput bytes.Buffer
@@ -65,6 +70,10 @@ func TestRunVersion(t *testing.T) {
 	}{
 		{name: "long flag", args: []string{"--version"}},
 		{name: "single dash", args: []string{"-version"}},
+		{name: "explicit true", args: []string{"--version=true"}},
+		{name: "version before JSON", args: []string{"--version", "--json"}},
+		{name: "JSON before version", args: []string{"--json", "--version"}},
+		{name: "help explicitly false", args: []string{"--help=false", "--version=true"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var output, errorOutput bytes.Buffer
@@ -95,6 +104,10 @@ func TestRunInformationalCommandsRejectDomain(t *testing.T) {
 	}{
 		{name: "help with domain", args: []string{"--help", "example.com"}},
 		{name: "version with domain", args: []string{"--version", "example.com"}},
+		{name: "help true with domain", args: []string{"--help=true", "example.com"}},
+		{name: "version true with domain", args: []string{"--version=true", "example.com"}},
+		{name: "help with invalid domain", args: []string{"--help", "-example.com"}},
+		{name: "help false without domain", args: []string{"--help=false"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var output, errorOutput bytes.Buffer
