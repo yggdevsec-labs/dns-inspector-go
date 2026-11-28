@@ -35,30 +35,37 @@ func newCLIFlagSet(opts *cliOptions) *flag.FlagSet {
 	return flags
 }
 
-// parseArgs parses flags before the final positional domain argument.
+// parseArgs parses CLI flags and the optional informational commands.
 func parseArgs(args []string) (cliOptions, bool) {
 	opts := cliOptions{recordType: dns.RecordTypeA}
 	flags := newCLIFlagSet(&opts)
 
-	if len(args) == 0 {
-		return cliOptions{}, false
-	}
-
-	// Help and version commands do not require a domain.
-	switch args[len(args)-1] {
-	case "--help", "-help", "-h", "--version", "-version":
-		if err := flags.Parse(args); err != nil || flags.NArg() != 0 {
+	// Parse the complete argument list first. This supports informational
+	// flags in any order, including --help=true and --version=true.
+	if err := flags.Parse(args); err == nil {
+		if opts.showHelp || opts.showVersion {
+			return opts, flags.NArg() == 0
+		}
+		if flags.NArg() != 1 {
 			return cliOptions{}, false
 		}
-		return opts, opts.showHelp || opts.showVersion
+		opts.domain = flags.Arg(0)
+		return opts, true
 	}
 
-	// The domain is always positional, even when malformed (for example,
-	// "-example.com"). Leave domain validation to Run.
-	if err := flags.Parse(args[:len(args)-1]); err != nil || flags.NArg() != 0 {
+	// A domain may begin with a hyphen (and be invalid). In that case Go's
+	// flag parser mistakes it for a flag. Parse only the preceding options
+	// and let Run report the domain validation error, as before.
+	if len(args) == 0 ||
+		!strings.HasPrefix(args[len(args)-1], "-") ||
+		strings.HasPrefix(args[len(args)-1], "--") {
 		return cliOptions{}, false
 	}
-	if opts.showHelp || opts.showVersion {
+
+	opts = cliOptions{recordType: dns.RecordTypeA}
+	flags = newCLIFlagSet(&opts)
+	if err := flags.Parse(args[:len(args)-1]); err != nil ||
+		flags.NArg() != 0 || opts.showHelp || opts.showVersion {
 		return cliOptions{}, false
 	}
 
